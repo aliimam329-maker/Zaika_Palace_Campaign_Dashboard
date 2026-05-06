@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zaika Palace - Eid Al Adha Campaign Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            padding: 2rem;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #C41E3A 0%, #D63142 100%);
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 2.5rem;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 2.5rem;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #f0f1f3 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(196, 30, 58, 0.1);
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #C41E3A;
+            margin-bottom: 4px;
+        }
+        
+        .metric-note {
+            font-size: 11px;
+            color: #999;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-container {
+            background: #fafafa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .chart-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+        
+        .legend {
+            margin-top: 1rem;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .summary-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 14px;
+        }
+        
+        .summary-table td:first-child {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .summary-table td:last-child {
+            text-align: right;
+            font-weight: 600;
+            color: #C41E3A;
+        }
+        
+        .summary-section {
+            background: linear-gradient(135deg, #fff5f7 0%, #fef0f2 100%);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid #f0d0d8;
+            margin-top: 2rem;
+        }
+        
+        .summary-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #C41E3A;
+            margin-bottom: 1rem;
+        }
+        
+        .key-highlights {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .highlight {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 8px;
+            border-left: 4px solid #C41E3A;
+        }
+        
+        .highlight-title {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        
+        .highlight-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #C41E3A;
+        }
+        
+        .footer {
+            background: #f5f5f5;
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍲 Zaika Palace</h1>
+            <p>Eid Al Adha Campaign 2026 - Interactive Dashboard</p>
+        </div>
+        
+        <div class="content">
+            <!-- Key Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Total Budget</div>
+                    <div class="metric-value">SAR 29,000</div>
+                    <div class="metric-note">68% reduction</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Projected Revenue</div>
+                    <div class="metric-value">SAR 90K</div>
+                    <div class="metric-note">Moderate scenario</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Expected Profit</div>
+                    <div class="metric-value">SAR 81K</div>
+                    <div class="metric-note">900% ROI</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">CAC (Per Customer)</div>
+                    <div class="metric-value">SAR 30</div>
+                    <div class="metric-note">Highly efficient</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Expected Customers</div>
+                    <div class="metric-value">250-350</div>
+                    <div class="metric-note">30 days</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">ROAS</div>
+                    <div class="metric-value">10:1</div>
+                    <div class="metric-note">Return on ad spend</div>
+                </div>
+            </div>
+            
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Budget Allocation Pie Chart -->
+                <div class="chart-container">
+                    <div class="chart-title">📊 Budget Allocation (SAR 29,000)</div>
+                    <div class="chart-wrapper">
+                        <canvas id="budgetChart" role="img" aria-label="Budget allocation pie chart"></canvas>
+                    </div>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #D63142;"></span>
+                            Malik Fared Influencer (41.4%)
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #378ADD;"></span>
+                            TikTok Ads (10.3%)
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #639922;"></span>
+                            Meta Ads (10.3%)
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #BA7517;"></span>
+                            Google Ads (10.3%)
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #3266ad;"></span>
+                            Production (6.9%)
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color" style="background: #73726c;"></span>
+                            Design (10.3%)
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Revenue Scenarios Bar Chart -->
+                <div class="chart-container">
+                    <div class="chart-title">💰 Revenue Scenarios (SAR)</div>
+                    <div class="chart-wrapper">
+                        <canvas id="revenueChart" role="img" aria-label="Revenue comparison bar chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- ROI Comparison -->
+                <div class="chart-container">
+                    <div class="chart-title">📈 ROI by Scenario (%)</div>
+                    <div class="chart-wrapper">
+                        <canvas id="roiChart" role="img" aria-label="ROI comparison bar chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- CAC Comparison -->
+                <div class="chart-container">
+                    <div class="chart-title">👥 Cost Per Customer Acquisition (SAR)</div>
+                    <div class="chart-wrapper">
+                        <canvas id="cacChart" role="img" aria-label="CAC comparison bar chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Timeline Budget -->
+                <div class="chart-container full-width">
+                    <div class="chart-title">📅 Campaign Timeline & Budget Allocation</div>
+                    <div class="chart-wrapper">
+                        <canvas id="timelineChart" role="img" aria-label="Timeline budget allocation bar chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Summary Section -->
+            <div class="summary-section">
+                <h3>📋 Campaign Summary & Key Metrics</h3>
+                
+                <table class="summary-table">
+                    <tr>
+                        <td>Platform Budget Cap</td>
+                        <td>SAR 3,000 each (TikTok, Meta, Google)</td>
+                    </tr>
+                    <tr>
+                        <td>Influencer Investment</td>
+                        <td>SAR 12,000 (41% of budget)</td>
+                    </tr>
+                    <tr>
+                        <td>Video Production Cost</td>
+                        <td>SAR 2,000 (2 high-impact videos)</td>
+                    </tr>
+                    <tr>
+                        <td>Content Creation & Design</td>
+                        <td>SAR 3,000</td>
+                    </tr>
+                    <tr>
+                        <td>Contingency Buffer</td>
+                        <td>SAR 2,000 (3%)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Campaign Duration</strong></td>
+                        <td><strong>30 days (Entire campaign period)</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Expected New Customers (Moderate)</strong></td>
+                        <td><strong>300 customers</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Payback Period</strong></td>
+                        <td><strong>2-3 weeks</strong></td>
+                    </tr>
+                </table>
+                
+                <div class="key-highlights">
+                    <div class="highlight">
+                        <div class="highlight-title">Conservative ROI</div>
+                        <div class="highlight-value">733%</div>
+                        <p style="font-size: 12px; color: #666; margin-top: 4px;">SAR 66,000 profit (250 customers)</p>
+                    </div>
+                    <div class="highlight">
+                        <div class="highlight-title">Moderate ROI</div>
+                        <div class="highlight-value">900%</div>
+                        <p style="font-size: 12px; color: #666; margin-top: 4px;">SAR 81,000 profit (300 customers)</p>
+                    </div>
+                    <div class="highlight">
+                        <div class="highlight-title">Optimistic ROI</div>
+                        <div class="highlight-value">1,067%</div>
+                        <p style="font-size: 12px; color: #666; margin-top: 4px;">SAR 96,000 profit (350 customers)</p>
+                    </div>
+                    <div class="highlight">
+                        <div class="highlight-title">ROAS Range</div>
+                        <div class="highlight-value">8.3:1 - 11.7:1</div>
+                        <p style="font-size: 12px; color: #666; margin-top: 4px;">World-class ad efficiency</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Campaign Strategy Highlights -->
+            <div style="background: #f0f8ff; padding: 2rem; border-radius: 10px; border-left: 4px solid #378ADD; margin-top: 2rem;">
+                <h3 style="color: #378ADD; font-size: 16px; font-weight: 600; margin-bottom: 1rem;">🎯 Campaign Strategy Highlights</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <h4 style="color: #333; font-size: 13px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase;">Platform Focus</h4>
+                        <ul style="margin: 0; padding-left: 1.25rem; color: #666; font-size: 13px; line-height: 1.6;">
+                            <li>TikTok: SAR 100/day for 30 days</li>
+                            <li>Meta: SAR 100/day for 30 days</li>
+                            <li>Google: SAR 600/day for 5 days (pre-Eid)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: #333; font-size: 13px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase;">Content Strategy</h4>
+                        <ul style="margin: 0; padding-left: 1.25rem; color: #666; font-size: 13px; line-height: 1.6;">
+                            <li>2 professional videos (high-impact)</li>
+                            <li>30+ daily organic stories (FREE)</li>
+                            <li>Malik Fared: 3 posts + content</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: #333; font-size: 13px; font-weight: 600; margin-bottom: 8px; text-transform: uppercase;">Key Success Factors</h4>
+                        <ul style="margin: 0; padding-left: 1.25rem; color: #666; font-size: 13px; line-height: 1.6;">
+                            <li>Influencer credibility (proven track record)</li>
+                            <li>Organic content amplification</li>
+                            <li>Real-time performance monitoring</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Zaika Palace Eid Al Adha Campaign 2026 | Optimized Budget Version | Generated May 2026</p>
+            <p style="margin-top: 0.5rem; opacity: 0.7;">All projections based on conservative estimates and industry benchmarks</p>
+        </div>
+    </div>
+    
+    <script>
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            }
+        };
+        
+        // Budget Allocation Pie Chart
+        new Chart(document.getElementById('budgetChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Malik Fared', 'TikTok', 'Meta', 'Google', 'Production', 'Design', 'Contingency'],
+                datasets: [{
+                    data: [41.4, 10.3, 10.3, 10.3, 6.9, 10.3, 6.9],
+                    backgroundColor: [
+                        '#D63142',
+                        '#378ADD',
+                        '#639922',
+                        '#BA7517',
+                        '#3266ad',
+                        '#73726c',
+                        '#a8a8a8'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: chartOptions
+        });
+        
+        // Revenue Scenarios Bar Chart
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Conservative', 'Moderate', 'Optimistic'],
+                datasets: [{
+                    label: 'Total Revenue (SAR)',
+                    data: [75000, 90000, 105000],
+                    backgroundColor: '#378ADD',
+                    borderColor: '#185FA5',
+                    borderWidth: 0.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'SAR ' + (value / 1000) + 'K';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // ROI Comparison
+        new Chart(document.getElementById('roiChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Conservative', 'Moderate', 'Optimistic'],
+                datasets: [{
+                    label: 'ROI %',
+                    data: [733, 900, 1067],
+                    backgroundColor: '#1E7E34',
+                    borderColor: '#0F6E56',
+                    borderWidth: 0.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // CAC Comparison
+        new Chart(document.getElementById('cacChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Conservative\n(250 customers)', 'Moderate\n(300 customers)', 'Optimistic\n(350 customers)'],
+                datasets: [{
+                    label: 'CAC (SAR per customer)',
+                    data: [36, 30, 25.71],
+                    backgroundColor: '#BA7517',
+                    borderColor: '#854F0B',
+                    borderWidth: 0.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'SAR ' + Math.round(value);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Timeline Budget
+        new Chart(document.getElementById('timelineChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Setup\n(Days 1-5)', 'Week 1-2', 'Week 2-3', 'Week 3-4\n(Pre-Eid)', 'Eid Period\n(Days 26-30)'],
+                datasets: [{
+                    label: 'Budget (SAR)',
+                    data: [3000, 1400, 2000, 1600, 1000],
+                    backgroundColor: '#D63142',
+                    borderColor: '#993C1D',
+                    borderWidth: 0.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...chartOptions,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return 'SAR ' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
